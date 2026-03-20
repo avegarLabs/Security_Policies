@@ -1,0 +1,82 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dbsec-cli"
+version = "1.0.0"
+description = "TUI para auditoría de políticas de seguridad en PostgreSQL y MySQL"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["security", "postgresql", "mysql", "audit", "tui", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: Database",
+]
+
+dependencies = [
+    "textual>=0.61",
+    "typer[all]>=0.12",
+    "rich>=13",
+    "pydantic>=2",
+    "psycopg2-binary>=2.9",
+    "mysql-connector-python>=8.0",
+    "anthropic>=0.25",
+    "cryptography>=42",
+    "jinja2>=3.1",
+    "tomli-w>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "syrupy>=4",          # snapshot testing
+    "mypy>=1.9",
+    "ruff>=0.4",
+]
+
+[project.scripts]
+dbsec = "dbsec.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dbsec"]
+
+[tool.hatch.build]
+sources = ["src"]
+
+# ── pytest ────────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+pythonpath = ["src"]
+
+# ── ruff ──────────────────────────────────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]  # line length handled by formatter
+
+[tool.ruff.lint.isort]
+known-first-party = ["dbsec"]
+
+# ── mypy ──────────────────────────────────────────────────────────────────────
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
